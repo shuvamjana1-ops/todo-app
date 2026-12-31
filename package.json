@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "start": "node scripts/dev.mjs",
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check backend/src/app.js && node --check backend/src/server.js && node --check backend/src/store.js && node --check backend/src/validation.js && node --check frontend/server.js && node --check frontend/src/api.js && node --check frontend/src/app.js",
+    "lint": "npm run build",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "test": "npm --prefix backend test && npm --prefix frontend test",

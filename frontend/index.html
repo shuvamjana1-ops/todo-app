@@ -3,85 +3,301 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f2ec" />
-    <meta name="api-base-url" content="http://127.0.0.1:4000/api" />
-    <title>Today - Todo App</title>
+    <meta name="theme-color" content="#f8fafc" id="themeColorMeta" />
+    <meta name="api-base-url" content="/api" />
+    <title>Daymark — Focus Tasks</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("daymark-theme");
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#0b1120" : "#f8fafc");
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="app-shell">
-      <header class="topbar">
-        <div class="title-group">
-          <p class="eyebrow" id="dateLabel">Today</p>
-          <h1>My tasks</h1>
-        </div>
-        <div class="progress-ring" id="progressRing" role="img" aria-label="0% of tasks complete">
-          <span id="progressPercent">0%</span>
-        </div>
-      </header>
-
-      <div class="status-banner" id="statusBanner" role="alert" hidden>
-        <span id="statusMessage">Unable to reach the backend API.</span>
-        <button class="retry-button" id="retryButton" type="button">Retry</button>
-      </div>
-
-      <section class="composer" aria-label="Add a task">
-        <form id="todoForm">
-          <label class="sr-only" for="todoInput">New task</label>
-          <input
-            id="todoInput"
-            name="todo"
-            type="text"
-            maxlength="120"
-            placeholder="What needs to be done?"
-            autocomplete="off"
-          />
-          <button class="add-button" id="addButton" type="submit" aria-label="Add task">
-            <span aria-hidden="true">+</span>
+    <header class="app-header">
+      <div class="header-inner">
+        <a class="brand" href="#top">Daymark</a>
+        <div class="header-actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Switch to dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="theme-toggle-label" id="themeToggleLabel">Dark</span>
           </button>
-        </form>
-      </section>
+          <button class="primary-cta" id="quickAddButton" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>New task</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-      <section class="task-area">
-        <div class="toolbar">
-          <div class="filters" role="group" aria-label="Filter tasks">
-            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
-            <button class="filter" type="button" data-filter="active" aria-pressed="false">Active</button>
-            <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done</button>
+    <div class="workspace" id="top">
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <nav class="sidebar-nav" aria-label="Task views">
+          <p class="sidebar-heading">Views</p>
+          <div class="nav-filter-group">
+            <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+            <button class="nav-filter is-active" type="button" data-filter="all" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M3 10h18"></path>
+              </svg>
+              <span>All tasks</span>
+              <span class="nav-count" id="navCountAll">0</span>
+            </button>
+            <button class="nav-filter" type="button" data-filter="active" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+              </svg>
+              <span>Active</span>
+              <span class="nav-count" id="navCountActive">0</span>
+            </button>
+            <button class="nav-filter" type="button" data-filter="completed" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="m8.5 12.5 2.4 2.4 4.8-5.2"></path>
+              </svg>
+              <span>Completed</span>
+              <span class="nav-count" id="navCountCompleted">0</span>
+            </button>
           </div>
-          <label class="search-box">
-            <span class="sr-only">Search tasks</span>
-            <input id="searchInput" type="search" placeholder="Search" />
+        </nav>
+
+        <section class="sidebar-progress" aria-label="Completion progress">
+          <p class="sidebar-heading">Progress</p>
+          <div class="progress-summary">
+            <div class="progress-ring" id="progressRing" role="img" aria-label="0% of tasks complete">
+              <svg class="progress-svg" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                <circle class="progress-track" cx="32" cy="32" r="26"></circle>
+                <circle class="progress-arc" id="progressArc" cx="32" cy="32" r="26"></circle>
+              </svg>
+              <span class="progress-value" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-meta">
+              <p class="progress-ratio" id="progressRatio">0 of 0 done</p>
+              <p class="progress-note" id="progressNote">Add tasks to plan your day.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="sidebar-shortcuts" aria-label="Keyboard shortcuts">
+          <p class="sidebar-heading">Shortcuts</p>
+          <dl class="shortcut-list">
+            <div class="shortcut-row">
+              <dt><kbd>N</kbd></dt>
+              <dd>New task</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>/</kbd></dt>
+              <dd>Search list</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>Dbl-click</kbd></dt>
+              <dd>Edit task</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>Esc</kbd></dt>
+              <dd>Cancel edit</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+
+      <main class="main-panel">
+        <div class="view-header">
+          <div class="view-title-group">
+            <p class="date-kicker" id="dateLabel">Today</p>
+            <h1 id="viewTitle">All tasks</h1>
+            <p class="view-subtitle" id="viewSubtitle">Capture what matters and finish it with focus.</p>
+          </div>
+          <label class="sort-control">
+            <span class="sort-label">Sort</span>
+            <select id="sortSelect" aria-label="Sort tasks">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="alpha">A to Z</option>
+            </select>
           </label>
         </div>
 
-        <ul class="todo-list" id="todoList" aria-live="polite"></ul>
-
-        <div class="empty-state" id="emptyState" hidden>
-          <div class="empty-mark" aria-hidden="true">✓</div>
-          <p id="emptyTitle">Nothing on your list</p>
-          <span id="emptyCopy">Add a task to get started.</span>
+        <div class="status-banner" id="statusBanner" role="alert" hidden>
+          <div class="status-content">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 8v5M12 16.5h.01"></path>
+            </svg>
+            <span id="statusMessage">Unable to reach the task server.</span>
+          </div>
+          <button class="retry-button" id="retryButton" type="button">Retry</button>
         </div>
 
-        <footer class="list-footer" id="listFooter">
-          <span id="taskCount">0 tasks left</span>
-          <button id="clearCompleted" type="button" disabled>Clear completed</button>
-        </footer>
-      </section>
-    </main>
+        <section class="composer" aria-label="Add a task">
+          <form id="todoForm" novalidate>
+            <div class="composer-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+            </div>
+            <label class="sr-only" for="todoInput">New task</label>
+            <input
+              id="todoInput"
+              name="todo"
+              type="text"
+              maxlength="120"
+              placeholder="Write a task and press Enter..."
+              autocomplete="off"
+            />
+            <span class="char-counter" id="charCounter" aria-live="off">0/120</span>
+            <button class="add-button" id="addButton" type="submit">
+              Add task
+            </button>
+          </form>
+        </section>
+
+        <section class="task-sheet" aria-label="Task list">
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label="Filter tasks">
+              <span class="filter-indicator" id="filterIndicator" aria-hidden="true"></span>
+              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="filter" type="button" data-filter="active" aria-pressed="false">Active</button>
+              <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done</button>
+            </div>
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <label class="sr-only" for="searchInput">Search tasks</label>
+              <input id="searchInput" type="search" placeholder="Search tasks..." autocomplete="off" />
+              <button class="search-clear" id="clearSearchButton" type="button" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="skeleton-list" id="skeletonList" aria-hidden="true" hidden>
+            <div class="skeleton-row">
+              <span class="skeleton-circle"></span>
+              <div class="skeleton-lines">
+                <span class="skeleton-bar skeleton-bar-lg"></span>
+                <span class="skeleton-bar skeleton-bar-sm"></span>
+              </div>
+            </div>
+            <div class="skeleton-row">
+              <span class="skeleton-circle"></span>
+              <div class="skeleton-lines">
+                <span class="skeleton-bar skeleton-bar-md"></span>
+                <span class="skeleton-bar skeleton-bar-sm"></span>
+              </div>
+            </div>
+            <div class="skeleton-row">
+              <span class="skeleton-circle"></span>
+              <div class="skeleton-lines">
+                <span class="skeleton-bar skeleton-bar-xl"></span>
+                <span class="skeleton-bar skeleton-bar-sm"></span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="todo-list" id="todoList" aria-live="polite"></ul>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3 8-8"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <p class="empty-title" id="emptyTitle">Nothing on your list</p>
+            <span class="empty-copy" id="emptyCopy">Add a task above to start planning your day.</span>
+            <button class="empty-action" id="emptyActionButton" type="button">Add your first task</button>
+          </div>
+
+          <footer class="list-footer" id="listFooter">
+            <span id="taskCount">0 tasks left</span>
+            <button class="clear-completed-btn" id="clearCompleted" type="button" disabled>
+              Clear completed
+            </button>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <div class="toast-body">
+        <span class="toast-message" id="toastMessage"></span>
+        <button class="toast-action" id="toastAction" type="button" hidden>Undo</button>
+      </div>
+      <span class="toast-progress" id="toastProgress" aria-hidden="true"></span>
+    </div>
 
     <template id="todoTemplate">
       <li class="todo-item">
         <button class="check-button" type="button" aria-label="Mark task complete">
-          <span aria-hidden="true">✓</span>
+          <svg class="check-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="check-path" d="m5 12.5 4.5 4.5L19 7.5"></path>
+          </svg>
         </button>
         <div class="todo-content">
-          <span class="todo-text"></span>
-          <input class="todo-edit" type="text" maxlength="120" aria-label="Edit task" hidden />
+          <div class="todo-display">
+            <span class="todo-text"><span class="todo-text-inner"></span></span>
+            <span class="todo-meta"></span>
+          </div>
+          <div class="todo-edit-row" hidden>
+            <input class="todo-edit" type="text" maxlength="120" aria-label="Edit task" />
+            <div class="edit-controls">
+              <button class="edit-save" type="button">Save</button>
+              <button class="edit-cancel" type="button">Cancel</button>
+            </div>
+          </div>
         </div>
         <div class="item-actions">
-          <button class="icon-button edit-button" type="button" aria-label="Edit task">Edit</button>
-          <button class="icon-button delete-button" type="button" aria-label="Delete task">Delete</button>
+          <button class="icon-button edit-button" type="button" aria-label="Edit task">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            <span>Edit</span>
+          </button>
+          <button class="icon-button delete-button" type="button" aria-label="Delete task">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="M19 6l-1 14H6L5 6"></path>
+            </svg>
+            <span>Delete</span>
+          </button>
         </div>
       </li>
     </template>
