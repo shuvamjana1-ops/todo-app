@@ -127,5 +127,11 @@ describe("Todo Backend API", () => {
       body: "{not-json",
     });
     assert.equal(badJson.status, 400);
+
+    const malformedId = await request("/api/todos/%E0%A4%A", {
+      method: "DELETE",
+    });
+    assert.equal(malformedId.status, 400);
+    assert.equal(malformedId.data.error.code, "VALIDATION_ERROR");
   });
 });

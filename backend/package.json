@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/app.js && node --check src/config.js && node --check src/logger.js && node --check src/rateLimit.js && node --check src/server.js && node --check src/store.js && node --check src/validation.js",
+    "seed": "node scripts/seed.mjs",
+    "healthcheck": "node scripts/healthcheck.mjs"
   }
 }
