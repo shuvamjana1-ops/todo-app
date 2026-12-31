@@ -1,0 +1,7 @@
+# Backend developer owns API, persistence, and backend tests:
+/backend/               @shuvamjana1-ops
+/docs/api-contract.md   @shuvamjana1-ops
+/.github/               @shuvamjana1-ops
+
+# Uncomment and replace with the frontend developer's GitHub username:
+# /frontend/            @frontend-dev-username

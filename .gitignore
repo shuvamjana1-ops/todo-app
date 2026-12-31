@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Runtime persisted data & temp test artifacts
+backend/data/
+*.log
+*.tmp
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f2ec" />
+    <meta name="api-base-url" content="http://127.0.0.1:4000/api" />
+    <title>Today - Todo App</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="title-group">
+          <p class="eyebrow" id="dateLabel">Today</p>
+          <h1>My tasks</h1>
+        </div>
+        <div class="progress-ring" id="progressRing" role="img" aria-label="0% of tasks complete">
+          <span id="progressPercent">0%</span>
+        </div>
+      </header>
+
+      <div class="status-banner" id="statusBanner" role="alert" hidden>
+        <span id="statusMessage">Unable to reach the backend API.</span>
+        <button class="retry-button" id="retryButton" type="button">Retry</button>
+      </div>
+
+      <section class="composer" aria-label="Add a task">
+        <form id="todoForm">
+          <label class="sr-only" for="todoInput">New task</label>
+          <input
+            id="todoInput"
+            name="todo"
+            type="text"
+            maxlength="120"
+            placeholder="What needs to be done?"
+            autocomplete="off"
+          />
+          <button class="add-button" id="addButton" type="submit" aria-label="Add task">
+            <span aria-hidden="true">+</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="task-area">
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter" type="button" data-filter="active" aria-pressed="false">Active</button>
+            <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search tasks</span>
+            <input id="searchInput" type="search" placeholder="Search" />
+          </label>
+        </div>
+
+        <ul class="todo-list" id="todoList" aria-live="polite"></ul>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-mark" aria-hidden="true">✓</div>
+          <p id="emptyTitle">Nothing on your list</p>
+          <span id="emptyCopy">Add a task to get started.</span>
+        </div>
+
+        <footer class="list-footer" id="listFooter">
+          <span id="taskCount">0 tasks left</span>
+          <button id="clearCompleted" type="button" disabled>Clear completed</button>
+        </footer>
+      </section>
+    </main>
+
+    <template id="todoTemplate">
+      <li class="todo-item">
+        <button class="check-button" type="button" aria-label="Mark task complete">
+          <span aria-hidden="true">✓</span>
+        </button>
+        <div class="todo-content">
+          <span class="todo-text"></span>
+          <input class="todo-edit" type="text" maxlength="120" aria-label="Edit task" hidden />
+        </div>
+        <div class="item-actions">
+          <button class="icon-button edit-button" type="button" aria-label="Edit task">Edit</button>
+          <button class="icon-button delete-button" type="button" aria-label="Delete task">Delete</button>
+        </div>
+      </li>
+    </template>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
