@@ -24,7 +24,7 @@ export function createTodoStore({ dataFile }) {
   async function writeAll(todos) {
     const dir = path.dirname(dataFile);
     await mkdir(dir, { recursive: true });
-    const tempFile = `${dataFile}.${process.pid}.${Date.now()}.tmp`;
+    const tempFile = `${dataFile}.${process.pid}.${randomUUID()}.tmp`;
     await writeFile(tempFile, JSON.stringify(todos, null, 2), "utf8");
     await rename(tempFile, dataFile);
   }

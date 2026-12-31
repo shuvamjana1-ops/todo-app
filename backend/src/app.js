@@ -98,7 +98,12 @@ export function createApp({ store, corsOrigin = "*" }) {
 
       const todoMatch = pathname.match(/^\/api\/todos\/([^/]+)$/);
       if (todoMatch) {
-        const id = decodeURIComponent(todoMatch[1]);
+        let id;
+        try {
+          id = decodeURIComponent(todoMatch[1]);
+        } catch {
+          throw new HttpError(400, "VALIDATION_ERROR", "Task id is malformed.");
+        }
 
         if (req.method === "PATCH") {
           const body = await readJsonBody(req);
